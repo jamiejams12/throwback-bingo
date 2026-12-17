@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Throwback Bingo raffle</title>
-<meta name="claude:search" content="A raffle box for a sentence-based bingo game: press Draw to pull a random phrase, and no phrase comes out twice until the box is reset. It looks like the bingo cards, with yellow sticky notes on grid paper, a maroon Bingo pill and a sun doodle. A board below lists every phrase and stamps the ones already called, in order. Also called a bingo caller, random phrase picker or raffle draw.">
+<meta name="claude:search" content="A raffle box for a sentence-based bingo game: press Draw a throwback to pull a random phrase, and no phrase comes out twice until the box is reset. It looks like the bingo cards, with yellow sticky notes on grid paper, a maroon Bingo pill and a sun doodle. A “remember who?” speech bubble sits on the big note, and a board below lists every phrase and stamps the ones already called, in order. Also called a bingo caller, random phrase picker or raffle draw.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
@@ -24,12 +24,12 @@ header{text-align:center;padding:28px 16px 6px}
 .tb{margin:0;font:700 clamp(38px,7vw,64px)/1 var(--display);letter-spacing:.03em;text-transform:uppercase}
 .pill{position:relative;display:inline-block;margin-top:8px;background:var(--maroon);color:var(--paper);font:600 clamp(32px,5.6vw,52px)/1 var(--display);padding:.16em .75em .22em;border-radius:24px}
 .pill::after{content:"";position:absolute;left:16%;bottom:-8px;width:20px;height:20px;background:var(--maroon);transform:rotate(45deg);border-radius:2px}
-.bubble{position:absolute;left:calc(100% - 40px);bottom:-30px;white-space:nowrap;background:var(--white);color:var(--maroon);font-size:16px;padding:5px 16px;border-radius:16px;box-shadow:0 2px 0 rgba(139,30,45,.12)}
-.bubble::before{content:"";position:absolute;left:14px;bottom:-4px;width:9px;height:9px;background:var(--white);transform:rotate(45deg)}
+.bubble{position:absolute;z-index:2;top:-34px;left:-14px;white-space:nowrap;background:var(--white);color:var(--maroon);font-size:clamp(24px,3vw,32px);line-height:1;padding:12px 26px 14px;border-radius:28px;transform:rotate(-4deg);box-shadow:0 6px 14px -6px rgba(95,18,29,.35)}
+.bubble::before{content:"";position:absolute;left:30px;bottom:-8px;width:18px;height:18px;background:var(--white);transform:rotate(45deg);border-radius:3px}
 .sun{position:absolute;right:-78px;top:-22px;width:84px;height:84px;animation:spin 3s ease-in-out infinite alternate}
 @keyframes spin{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
 
-.stage{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:28px 48px;align-items:center;max-width:1120px;margin:34px auto 0;padding:16px}
+.stage{display:grid;padding-top:40px!important;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:28px 48px;align-items:center;max-width:1120px;margin:34px auto 0;padding:16px}
 .left{display:flex;flex-direction:column;align-items:center;gap:18px}
 .box{width:min(100%,300px);overflow:visible}
 .box.shake .body{animation:shake .7s ease-in-out}
@@ -85,7 +85,7 @@ dialog .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 dialog .yes{min-height:44px;padding:6px 18px;border:0;border-radius:999px;background:var(--maroon);color:var(--paper);font-size:18px}
 
 @media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr);margin-top:40px}.reveal{min-height:260px;order:-1}.box{width:min(70%,240px)}}
-@media(max-width:600px){.sun{right:-34px;top:-46px;width:60px;height:60px}.bubble{left:auto;right:-6px;bottom:-34px;font-size:14px}.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.tile{font-size:16px}}
+@media(max-width:600px){.bubble{left:2px}.sun{right:-34px;top:-46px;width:60px;height:60px}.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.tile{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -94,7 +94,6 @@ dialog .yes{min-height:44px;padding:6px 18px;border:0;border-radius:999px;backgr
   <div class="mark">
     <h1 class="tb">Throwback</h1>
     <div class="pill">Bingo!</div>
-    <span class="bubble">remember who?</span>
     <svg class="sun" viewBox="0 0 100 100" aria-hidden="true">
       <g stroke="#e0a100" stroke-width="3" stroke-linecap="round">
         <line x1="50" y1="4" x2="50" y2="18"/><line x1="50" y1="82" x2="50" y2="96"/><line x1="4" y1="50" x2="18" y2="50"/><line x1="82" y1="50" x2="96" y2="50"/>
@@ -126,7 +125,7 @@ dialog .yes{min-height:44px;padding:6px 18px;border:0;border-radius:999px;backgr
         <text x="236" y="222" fill="#fff4a8" font-size="22" style="font-family:var(--display)">?</text>
       </g>
     </svg>
-    <button class="draw" id="draw" type="button">Draw a phrase</button>
+    <button class="draw" id="draw" type="button">Draw a throwback</button>
     <p class="count" id="count" aria-live="polite"></p>
     <div class="tools">
       <button class="ghost" id="undo" type="button">Undo last</button>
@@ -137,8 +136,9 @@ dialog .yes{min-height:44px;padding:6px 18px;border:0;border-radius:999px;backgr
   </section>
 
   <section class="reveal idle" id="reveal" aria-live="polite">
+    <span class="bubble" aria-hidden="true">remember who?</span>
     <span class="tag" id="tag"></span>
-    <p class="phrase" id="phrase">Shake the box and pull out the first phrase!</p>
+    <p class="phrase" id="phrase">Shake the box and pull out the first throwback!</p>
   </section>
 </main>
 
@@ -158,7 +158,7 @@ dialog .yes{min-height:44px;padding:6px 18px;border:0;border-radius:999px;backgr
 
 <dialog id="dlg">
   <h3>Start over?</h3>
-  <p>All 38 phrases go back in the box and the called list is cleared.</p>
+  <p>All 38 throwbacks go back in the box and the called list is cleared.</p>
   <div class="row">
     <button class="ghost" id="no" type="button">Keep playing</button>
     <button class="yes" id="yes" type="button">Yes, start over</button>
@@ -186,17 +186,17 @@ function render(animate) {
     ? "<b>All " + P.length + "</b> drawn. The box is empty!"
     : "<b>" + n + "</b> drawn · <b>" + (P.length - n) + "</b> left in the box";
   $("draw").disabled = n === P.length;
-  $("draw").textContent = n === P.length ? "Box is empty!" : "Draw a phrase";
+  $("draw").textContent = n === P.length ? "Box is empty!" : "Draw a throwback";
   $("undo").disabled = n === 0;
   const rv = $("reveal"), ph = $("phrase");
   if (n) {
     rv.classList.remove("idle");
-    $("tag").textContent = "Phrase #" + n;
+    $("tag").textContent = "Throwback #" + n;
     ph.textContent = P[last];
   } else {
     rv.classList.add("idle");
     $("tag").textContent = "";
-    ph.textContent = "Shake the box and pull out the first phrase!";
+    ph.textContent = "Shake the box and pull out the first throwback!";
   }
   ph.classList.remove("rolling", "pop");
   if (animate) { void ph.offsetWidth; ph.classList.add("pop"); }
