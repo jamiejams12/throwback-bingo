@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Throwback Bingo raffle</title>
+<meta name="claude:search" content="A raffle box for a sentence-based bingo game: press Draw to pull a random phrase, and no phrase comes out twice until the box is reset. It looks like the bingo cards, with yellow sticky notes on grid paper, a maroon Bingo pill and a sun doodle. A board below lists every phrase and stamps the ones already called, in order. Also called a bingo caller, random phrase picker or raffle draw.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Providence";font-weight:400;src:local("FF Providence Sans"),local("FF Providence Sans Regular"),local("FFProvidenceSans-Regular"),local("Providence Sans"),local("ProvidenceSans"),local("ProvidenceSans-Regular"),local("Providence Sans Pro"),local("ProvidenceSansPro-Regular")}
+@font-face{font-family:"Providence";font-weight:700;src:local("FF Providence Sans Bold"),local("FFProvidenceSans-Bold"),local("Providence Sans Bold"),local("ProvidenceSans-Bold"),local("Providence Sans Pro Bold"),local("ProvidenceSansPro-Bold")}
+:root{color-scheme:light;--paper:#f6f3ec;--grid:#e5dfd2;--maroon:#8b1e2d;--maroon-d:#5f121d;--note:#fff4a8;--note-d:#efdf7c;--sun:#f9c623;--white:#fff;
+--hand:"Providence","FF Providence Sans","Providence Sans","Patrick Hand","Comic Neue",cursive;--display:"Fredoka","Baloo 2",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:30px 30px;color:var(--maroon);font:18px/1.4 var(--hand);overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+
+header{text-align:center;padding:28px 16px 6px}
+.mark{position:relative;display:inline-block}
+.tb{margin:0;font:700 clamp(38px,7vw,64px)/1 var(--display);letter-spacing:.03em;text-transform:uppercase}
+.pill{position:relative;display:inline-block;margin-top:8px;background:var(--maroon);color:var(--paper);font:600 clamp(32px,5.6vw,52px)/1 var(--display);padding:.16em .75em .22em;border-radius:24px}
+.pill::after{content:"";position:absolute;left:16%;bottom:-8px;width:20px;height:20px;background:var(--maroon);transform:rotate(45deg);border-radius:2px}
+.bubble{position:absolute;left:calc(100% - 40px);bottom:-30px;white-space:nowrap;background:var(--white);color:var(--maroon);font-size:16px;padding:5px 16px;border-radius:16px;box-shadow:0 2px 0 rgba(139,30,45,.12)}
+.bubble::before{content:"";position:absolute;left:14px;bottom:-4px;width:9px;height:9px;background:var(--white);transform:rotate(45deg)}
+.sun{position:absolute;right:-78px;top:-22px;width:84px;height:84px;animation:spin 3s ease-in-out infinite alternate}
+@keyframes spin{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+
+.stage{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:28px 48px;align-items:center;max-width:1120px;margin:34px auto 0;padding:16px}
+.left{display:flex;flex-direction:column;align-items:center;gap:18px}
+.box{width:min(100%,300px);overflow:visible}
+.box.shake .body{animation:shake .7s ease-in-out}
+@keyframes shake{0%,100%{transform:rotate(0)}15%{transform:rotate(-5deg)}30%{transform:rotate(4deg)}45%{transform:rotate(-4deg)}60%{transform:rotate(3deg)}75%{transform:rotate(-2deg)}}
+.body{transform-origin:150px 236px;transform-box:view-box}
+.fly{opacity:0;transform-box:fill-box;transform-origin:center}
+.box.shake .fly{animation:fly .9s .35s ease-out}
+@keyframes fly{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(-120px) rotate(28deg)}}
+
+.draw{width:min(100%,320px);min-height:62px;border:0;border-radius:999px;background:var(--maroon);color:var(--paper);font:600 26px/1 var(--display);box-shadow:0 6px 0 var(--maroon-d);transition:transform .08s,box-shadow .08s}
+.draw:active{transform:translateY(4px);box-shadow:0 2px 0 var(--maroon-d)}
+.draw:disabled{opacity:.55;cursor:default;transform:none}
+.count{margin:0;font-size:19px;text-align:center}
+.count b{font:700 22px var(--display)}
+.tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.ghost{min-height:44px;padding:6px 16px;border:2px solid var(--maroon);border-radius:999px;background:var(--paper);font-size:17px}
+.ghost:hover{background:var(--note)}
+.ghost:disabled{opacity:.4;cursor:default;background:var(--paper)}
+.hint{margin:0;font-size:15px;opacity:.75;text-align:center}
+
+.reveal{position:relative;min-height:340px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:48px 36px 40px;background:var(--note);text-align:center;transform:rotate(-1.4deg);box-shadow:0 14px 24px -14px rgba(95,18,29,.45),0 2px 0 var(--note-d)}
+.reveal::before{content:"";position:absolute;top:-14px;left:50%;width:120px;height:30px;margin-left:-60px;background:rgba(255,255,255,.6);transform:rotate(2deg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tag{font:600 18px var(--display);background:var(--maroon);color:var(--paper);padding:4px 14px;border-radius:999px}
+.tag:empty{display:none}
+.phrase{margin:0;font-size:clamp(30px,4.6vw,52px);line-height:1.15;max-width:18ch;text-wrap:balance}
+.phrase.rolling{opacity:.55}
+.phrase.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.7)}to{transform:scale(1)}}
+.reveal.idle .phrase{font-size:clamp(24px,3.4vw,36px);opacity:.8}
+.cf{position:absolute;left:50%;top:45%;width:10px;height:14px;border-radius:2px;background:var(--c);pointer-events:none;animation:cf 1s ease-out forwards}
+@keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+
+.board{max-width:1120px;margin:44px auto 0;padding:16px 16px 48px}
+.bhead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 20px;margin-bottom:18px}
+.bhead h2{margin:0;font:700 clamp(28px,4vw,38px)/1.05 var(--display)}
+.bhead p{margin:4px 0 0;font-size:17px}
+.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.tile{position:relative;min-height:118px;display:flex;align-items:center;justify-content:center;padding:22px 12px 14px;background:var(--note);text-align:center;font-size:17px;line-height:1.25;box-shadow:0 6px 12px -8px rgba(95,18,29,.4)}
+.tile:nth-child(3n+1){transform:rotate(-.8deg)}.tile:nth-child(3n+2){transform:rotate(.7deg)}
+.tile.on{background:var(--maroon);color:var(--paper)}
+.tile.last{outline:4px solid var(--sun);outline-offset:3px}
+.no{position:absolute;top:6px;left:8px;font:700 15px var(--display)}
+.only .tile:not(.on){display:none}
+.empty{display:none;margin:0;font-size:19px}
+.only.none + .empty{display:block}
+footer{text-align:center;font-size:15px;padding:0 16px 32px;opacity:.75}
+
+dialog{border:0;border-radius:20px;padding:28px 28px 22px;max-width:360px;background:var(--paper);color:var(--maroon);text-align:center;box-shadow:0 20px 40px rgba(95,18,29,.35)}
+dialog::backdrop{background:rgba(95,18,29,.35)}
+dialog h3{margin:0 0 6px;font:700 26px var(--display)}
+dialog p{margin:0 0 18px}
+dialog .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+dialog .yes{min-height:44px;padding:6px 18px;border:0;border-radius:999px;background:var(--maroon);color:var(--paper);font-size:18px}
+
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr);margin-top:40px}.reveal{min-height:260px;order:-1}.box{width:min(70%,240px)}}
+@media(max-width:600px){.sun{right:-34px;top:-46px;width:60px;height:60px}.bubble{left:auto;right:-6px;bottom:-34px;font-size:14px}.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.tile{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="mark">
+    <h1 class="tb">Throwback</h1>
+    <div class="pill">Bingo!</div>
+    <span class="bubble">remember who?</span>
+    <svg class="sun" viewBox="0 0 100 100" aria-hidden="true">
+      <g stroke="#e0a100" stroke-width="3" stroke-linecap="round">
+        <line x1="50" y1="4" x2="50" y2="18"/><line x1="50" y1="82" x2="50" y2="96"/><line x1="4" y1="50" x2="18" y2="50"/><line x1="82" y1="50" x2="96" y2="50"/>
+        <line x1="17" y1="17" x2="27" y2="27"/><line x1="73" y1="73" x2="83" y2="83"/><line x1="17" y1="83" x2="27" y2="73"/><line x1="73" y1="27" x2="83" y2="17"/>
+      </g>
+      <circle cx="50" cy="50" r="24" fill="#f9c623" stroke="#e0a100" stroke-width="3"/>
+      <circle cx="42" cy="47" r="2.6" fill="#8b1e2d"/><circle cx="58" cy="47" r="2.6" fill="#8b1e2d"/>
+      <path d="M41 56 q9 8 18 0" fill="none" stroke="#8b1e2d" stroke-width="2.6" stroke-linecap="round"/>
+    </svg>
+  </div>
+</header>
+
+<main class="stage">
+  <section class="left" aria-label="Raffle box">
+    <svg class="box" id="box" viewBox="0 0 300 260" role="img" aria-label="Raffle box full of folded phrases">
+      <ellipse cx="150" cy="244" rx="118" ry="10" fill="rgba(139,30,45,.15)"/>
+      <g class="body">
+        <polygon points="62,54 238,54 268,88 32,88" fill="#a8303f"/>
+        <rect x="128" y="22" width="30" height="44" rx="3" fill="#fff4a8" transform="rotate(-14 143 44)"/>
+        <rect x="146" y="26" width="28" height="40" rx="3" fill="#ffffff" transform="rotate(10 160 46)"/>
+        <rect x="114" y="34" width="26" height="34" rx="3" fill="#f9c623" transform="rotate(-28 127 51)"/>
+        <rect class="fly" x="138" y="30" width="28" height="38" rx="3" fill="#fff4a8" stroke="#8b1e2d" stroke-width="1.5"/>
+        <rect x="104" y="62" width="92" height="12" rx="6" fill="#4a0d16"/>
+        <rect x="32" y="88" width="236" height="150" rx="10" fill="#8b1e2d"/>
+        <line x1="44" y1="100" x2="256" y2="100" stroke="#f6f3ec" stroke-width="2.5" stroke-dasharray="7 7" stroke-linecap="round"/>
+        <rect x="66" y="122" width="168" height="72" rx="16" fill="#f6f3ec"/>
+        <text x="150" y="168" text-anchor="middle" fill="#8b1e2d" font-size="30" style="font-family:var(--hand)">Draw me!</text>
+        <text x="52" y="222" fill="#f9c623" font-size="26" style="font-family:var(--display)">?</text>
+        <text x="236" y="222" fill="#fff4a8" font-size="22" style="font-family:var(--display)">?</text>
+      </g>
+    </svg>
+    <button class="draw" id="draw" type="button">Draw a phrase</button>
+    <p class="count" id="count" aria-live="polite"></p>
+    <div class="tools">
+      <button class="ghost" id="undo" type="button">Undo last</button>
+      <button class="ghost" id="reset" type="button">Start over</button>
+      <button class="ghost" id="full" type="button">Full screen</button>
+    </div>
+    <p class="hint">Tip: press the space bar to draw</p>
+  </section>
+
+  <section class="reveal idle" id="reveal" aria-live="polite">
+    <span class="tag" id="tag"></span>
+    <p class="phrase" id="phrase">Shake the box and pull out the first phrase!</p>
+  </section>
+</main>
+
+<section class="board">
+  <div class="bhead">
+    <div>
+      <h2>What's been called</h2>
+      <p>Maroon notes are out of the box, numbered in the order they were drawn.</p>
+    </div>
+    <button class="ghost" id="only" type="button" aria-pressed="false">Show drawn only</button>
+  </div>
+  <ul class="grid" id="grid"></ul>
+  <p class="empty">Nothing drawn yet.</p>
+</section>
+
+<footer>Draws are saved in this browser, so a refresh keeps your place.</footer>
+
+<dialog id="dlg">
+  <h3>Start over?</h3>
+  <p>All 38 phrases go back in the box and the called list is cleared.</p>
+  <div class="row">
+    <button class="ghost" id="no" type="button">Keep playing</button>
+    <button class="yes" id="yes" type="button">Yes, start over</button>
+  </div>
+</dialog>
+
+<script>
+{
+const P = ["Best actor in class","Best in extracurricular contests and activities","Best in GM","Best in Trash Talk sa Internetan","Can imitate a teacher's iconic expression or mannerism","Can still remember a teacher's iconic catchphrase","Can still sing a teacher's pakulo","Had a memorable high school crush","Had a really nice handwriting in highschool","Had the best emo phase","Had the best jejemon phase","Has a funny nickname from high school that still sticks","Has a hobby that nobody would have expected in high school","Has been mistaken for someone younger than their actual age","Has moved to another city for work or studies","Has started a family","Has taken up an unexpected hobby","Has worked or lived outside the Philippines","Is currently working from home","Joined at least one school intramurals event","Nahimong tambayan ang ilang balay for class projects","Nakaaway nimo sauna for something petty","Participated in a school program or presentation","Remembers at least one iconic classroom incident","Still has the same laugh as in high school","Suki sa Buy 1 Take 1 Pancit Canton Sandwich","The most conyo sa class","Tig-edit ug videos sa class","Used to borrow your notes or school supplies","Used to effortlessly make the whole class laugh","Was always early to class","Was known as the class ragebait","Was known for being competitive","Was once caught sleeping or daydreaming in class","Was one of the most talkative people in class","Was the designated photographer or documenter","Was usually quiet but surprisingly funny","Was your groupmate in a school project"];
+const KEY = "throwback-bingo-draws-v1";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+let order = [], busy = false, only = false;
+
+const valid = o => Array.isArray(o) && o.every(i => Number.isInteger(i) && i >= 0 && i < P.length) && new Set(o).size === o.length ? o : null;
+const loadLS = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); return d && d.n === P.length ? valid(d.order) : null; } catch { return null; } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ n: P.length, order })); } catch {} };
+const rand = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+const left = () => P.map((_, i) => i).filter(i => !order.includes(i));
+
+function render(animate) {
+  const n = order.length, last = order[n - 1];
+  $("count").innerHTML = n === P.length
+    ? "<b>All " + P.length + "</b> drawn. The box is empty!"
+    : "<b>" + n + "</b> drawn · <b>" + (P.length - n) + "</b> left in the box";
+  $("draw").disabled = n === P.length;
+  $("draw").textContent = n === P.length ? "Box is empty!" : "Draw a phrase";
+  $("undo").disabled = n === 0;
+  const rv = $("reveal"), ph = $("phrase");
+  if (n) {
+    rv.classList.remove("idle");
+    $("tag").textContent = "Phrase #" + n;
+    ph.textContent = P[last];
+  } else {
+    rv.classList.add("idle");
+    $("tag").textContent = "";
+    ph.textContent = "Shake the box and pull out the first phrase!";
+  }
+  ph.classList.remove("rolling", "pop");
+  if (animate) { void ph.offsetWidth; ph.classList.add("pop"); }
+  const pos = new Map(order.map((i, k) => [i, k + 1]));
+  const g = $("grid");
+  g.innerHTML = P.map((p, i) => {
+    const k = pos.get(i);
+    return '<li class="tile' + (k ? " on" : "") + (k && i === last ? " last" : "") + '">' + (k ? '<span class="no">#' + k + "</span>" : "") + esc(p) + "</li>";
+  }).join("");
+  g.classList.toggle("only", only);
+  g.classList.toggle("none", n === 0);
+  $("only").setAttribute("aria-pressed", only);
+  $("only").textContent = only ? "Show all " + P.length : "Show drawn only";
+}
+
+function confetti() {
+  const rv = $("reveal"), cols = ["#8b1e2d", "#f9c623", "#ffffff", "#e0a100"];
+  for (let i = 0; i < 22; i++) {
+    const s = document.createElement("span");
+    s.className = "cf";
+    const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 160;
+    s.style.cssText = "--c:" + cols[i % 4] + ";--x:" + Math.cos(a) * d + "px;--y:" + (Math.sin(a) * d - 40) + "px;--r:" + (Math.random() * 720 - 360) + "deg";
+    rv.appendChild(s);
+    setTimeout(() => s.remove(), 1100);
+  }
+}
+
+function draw() {
+  if (busy) return;
+  const pool = left();
+  if (!pool.length) return;
+  const pick = pool[rand(pool.length)];
+  const finish = () => { order.push(pick); save(); render(true); if (!calm.matches) confetti(); busy = false; };
+  if (calm.matches) { finish(); return; }
+  busy = true;
+  $("draw").disabled = true;
+  const box = $("box");
+  box.classList.remove("shake"); void box.getBoundingClientRect(); box.classList.add("shake");
+  const ph = $("phrase");
+  $("reveal").classList.remove("idle");
+  $("tag").textContent = "Drawing…";
+  ph.classList.add("rolling");
+  let t = 0, delay = 60;
+  const step = () => {
+    ph.textContent = P[pool.length > 1 ? pool[rand(pool.length)] : pick];
+    t += delay; delay *= 1.12;
+    if (t < 1300) setTimeout(step, delay); else finish();
+  };
+  step();
+}
+
+$("draw").addEventListener("click", draw);
+$("undo").addEventListener("click", () => { if (busy || !order.length) return; order.pop(); save(); render(false); });
+$("only").addEventListener("click", () => { only = !only; render(false); });
+const dlg = $("dlg");
+$("reset").addEventListener("click", () => { if (busy) return; if (dlg.showModal) dlg.showModal(); });
+$("no").addEventListener("click", () => dlg.close());
+$("yes").addEventListener("click", () => { order = []; save(); render(false); dlg.close(); });
+$("full").addEventListener("click", async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch { $("full").disabled = true; $("full").textContent = "Full screen unavailable"; }
+});
+document.addEventListener("fullscreenchange", () => { $("full").textContent = document.fullscreenElement ? "Exit full screen" : "Full screen"; });
+document.addEventListener("keydown", e => {
+  if ((e.code === "Space" || e.key === "Enter") && (e.target === document.body || e.target === document.documentElement) && !dlg.open) { e.preventDefault(); draw(); }
+});
+
+const start = d => { order = valid(d && d.order) || loadLS() || []; render(false); };
+window.claude?.hot?.snapshot?.(() => ({ order }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
