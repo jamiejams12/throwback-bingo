@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Throwback Bingo mechanics</title>
+<meta name="claude:search" content="How-to-play page for a sentence bingo game at a class reunion: steps for putting stickers on a 3x3 card with a free middle square, and three prizes for a full card, a criss-cross pattern and a basic straight line, each drawn as a mini card. Styled like the game's cards with yellow sticky notes and maroon on grid paper. Also called game rules, bingo mechanics or prize guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Providence";src:local("FF Providence Sans"),local("FFProvidenceSans-Regular"),local("Providence Sans"),local("ProvidenceSans"),local("ProvidenceSansPro-Regular")}
+:root{color-scheme:light;--paper:#f6f3ec;--grid:#e5dfd2;--maroon:#8b1e2d;--maroon-d:#5f121d;--note:#fff4a8;--sun:#f9c623;--white:#fff;--ink:#5f121d;
+--hand:"Providence","Patrick Hand","Comic Neue",cursive;--display:"Fredoka",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:30px 30px;color:var(--ink);font:19px/1.45 var(--hand);overflow-x:clip}
+.wrap{max-width:1060px;margin:0 auto;padding:0 18px 56px}
+h2,h3{font-family:var(--display);color:var(--maroon);margin:0}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.08}
+h3{font-size:24px;line-height:1.1}
+p{margin:0}
+
+header{text-align:center;padding:34px 0 8px}
+.mark{position:relative;display:inline-block}
+.tb{margin:0;font:700 clamp(40px,8vw,68px)/1 var(--display);letter-spacing:.03em;text-transform:uppercase;color:var(--maroon)}
+.pill{position:relative;display:inline-block;margin-top:8px;background:var(--maroon);color:var(--paper);font:600 clamp(32px,6vw,52px)/1 var(--display);padding:.16em .75em .22em;border-radius:24px}
+.pill::after{content:"";position:absolute;left:16%;bottom:-8px;width:20px;height:20px;background:var(--maroon);transform:rotate(45deg);border-radius:2px}
+.sun{position:absolute;right:-74px;top:-20px;width:80px;height:80px;animation:wob 3s ease-in-out infinite alternate}
+@keyframes wob{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+.bubble{display:inline-block;position:relative;margin-top:26px;background:var(--white);color:var(--maroon);font-size:clamp(22px,3vw,28px);line-height:1;padding:12px 26px 14px;border-radius:28px;transform:rotate(-2deg);box-shadow:0 6px 14px -6px rgba(95,18,29,.35)}
+.bubble::before{content:"";position:absolute;left:30px;top:-8px;width:18px;height:18px;background:var(--white);transform:rotate(45deg);border-radius:3px}
+
+section{margin-top:48px}
+.sub{margin-top:6px;font-size:20px;max-width:60ch}
+
+.steps{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.steps li{position:relative;background:var(--note);padding:46px 18px 20px;box-shadow:0 10px 18px -12px rgba(95,18,29,.5)}
+.steps li:nth-child(odd){transform:rotate(-1deg)}.steps li:nth-child(even){transform:rotate(.9deg)}
+.steps .n{position:absolute;top:-16px;left:16px;width:48px;height:48px;border-radius:50%;background:var(--maroon);color:var(--paper);display:grid;place-items:center;font:700 24px var(--display)}
+.steps h3{font-size:22px;margin-bottom:6px}
+
+.prizes{display:grid;gap:22px;margin-top:22px}
+.prize{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;background:var(--white);border-radius:24px;padding:24px 26px;box-shadow:0 12px 24px -16px rgba(95,18,29,.5)}
+.prize.first{outline:5px solid var(--sun);outline-offset:-5px}
+.badge{display:inline-block;font:700 18px var(--display);background:var(--maroon);color:var(--paper);padding:4px 16px;border-radius:999px;margin-bottom:10px}
+.prize.first .badge{background:var(--sun);color:var(--maroon-d)}
+.prize h3{font-size:clamp(26px,3.4vw,34px);margin-bottom:6px}
+.card{display:grid;grid-template-columns:repeat(3,44px);gap:6px}
+.card i{width:44px;height:44px;border-radius:8px;background:var(--note);border:2.5px solid var(--maroon)}
+.card i.on{background:var(--maroon)}
+.card i.free{background:var(--sun);border-color:var(--sun);border-radius:50%}
+.ways{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px}
+.ways figure{margin:0;text-align:center;font-size:16px}
+.ways .card{grid-template-columns:repeat(3,22px);gap:3px}
+.ways .card i{width:22px;height:22px;border-radius:4px;border-width:2px}
+.ways figcaption{margin-top:4px}
+
+
+.rules{margin:18px 0 0;padding-left:24px;display:grid;gap:10px;max-width:68ch}
+.cta{display:inline-block;margin-top:20px;min-height:52px;padding:12px 28px;border-radius:999px;background:var(--maroon);color:var(--paper);font:600 22px var(--display);text-decoration:none;box-shadow:0 5px 0 var(--maroon-d)}
+.cta:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+footer{margin-top:52px;padding:20px 0 40px;border-top:2px dashed var(--grid);font-size:16px;text-align:center}
+
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.prize{grid-template-columns:minmax(0,1fr);justify-items:start;gap:14px;padding:22px 20px}}
+@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}.sun{right:-30px;top:-44px;width:58px;height:58px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="mark">
+    <h1 class="tb">Throwback</h1>
+    <div class="pill">Bingo!</div>
+    <svg class="sun" viewBox="0 0 100 100" aria-hidden="true">
+      <g stroke="#e0a100" stroke-width="3" stroke-linecap="round"><line x1="50" y1="4" x2="50" y2="18"/><line x1="50" y1="82" x2="50" y2="96"/><line x1="4" y1="50" x2="18" y2="50"/><line x1="82" y1="50" x2="96" y2="50"/><line x1="17" y1="17" x2="27" y2="27"/><line x1="73" y1="73" x2="83" y2="83"/><line x1="17" y1="83" x2="27" y2="73"/><line x1="73" y1="27" x2="83" y2="17"/></g>
+      <circle cx="50" cy="50" r="24" fill="#f9c623" stroke="#e0a100" stroke-width="3"/><circle cx="42" cy="47" r="2.6" fill="#8b1e2d"/><circle cx="58" cy="47" r="2.6" fill="#8b1e2d"/><path d="M41 56 q9 8 18 0" fill="none" stroke="#8b1e2d" stroke-width="2.6" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div><span class="bubble">how to play</span></div>
+</header>
+
+<section>
+  <h2>The game in 4 steps</h2>
+  <ol class="steps">
+    <li><span class="n">1</span><h3>Get your card</h3><p>Every card has 8 throwbacks and the logo square in the middle.</p></li>
+    <li><span class="n">2</span><h3>Listen for the draw</h3><p>The game master pulls one throwback at a time from the raffle box.</p></li>
+    <li><span class="n">3</span><h3>Stick a sticker</h3><p>If the throwback called is on your card, put a sticker on that square. The middle logo square is free, so it needs no sticker.</p></li>
+    <li><span class="n">4</span><h3>Shout "BINGO!"</h3><p>Got a winning pattern? Shout it out and show your card to the game master.</p></li>
+  </ol>
+</section>
+
+<section>
+  <h2>The prizes</h2>
+  <p class="sub">Three patterns, three prizes. The draw keeps going until all three are won.</p>
+  <div class="prizes">
+    <article class="prize">
+      <div class="card" aria-label="Basic: one straight line"><i></i><i></i><i></i><i class="on"></i><i class="free"></i><i class="on"></i><i></i><i></i><i></i></div>
+      <div><span class="badge">3rd prize</span><h3>Basic</h3><p>Any <b>straight line of 3</b>, like tic-tac-toe. The free middle counts.</p>
+        <div class="ways">
+          <figure><div class="card"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="free"></i><i></i><i></i><i></i><i></i></div><figcaption>across</figcaption></figure>
+          <figure><div class="card"><i class="on"></i><i></i><i></i><i class="on"></i><i class="free"></i><i></i><i class="on"></i><i></i><i></i></div><figcaption>down</figcaption></figure>
+          <figure><div class="card"><i class="on"></i><i></i><i></i><i></i><i class="free"></i><i></i><i></i><i></i><i class="on"></i></div><figcaption>diagonal</figcaption></figure>
+        </div>
+      </div>
+    </article>
+    <article class="prize">
+      <div class="card" aria-label="Criss-cross: the four corners and the middle"><i class="on"></i><i></i><i class="on"></i><i></i><i class="free"></i><i></i><i class="on"></i><i></i><i class="on"></i></div>
+      <div><span class="badge">2nd prize</span><h3>Criss-cross</h3><p>Make a big <b>X</b>: both diagonals, corner to corner. With the free middle, that means all <b>four corners</b>.</p></div>
+    </article>
+    <article class="prize first">
+      <div class="card" aria-label="All 9 squares marked"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="free"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+      <div><span class="badge">1st prize</span><h3>Full card</h3><p>The first to complete <b>all the squares</b> on their card.</p></div>
+    </article>
+  </div>
+</section>
+
+<section>
+  <h2>Good to know</h2>
+  <ul class="rules">
+    <li>Only put stickers on throwbacks that have been called. The game master checks every winning card against the list of called throwbacks on the raffle screen.</li>
+    <li>The middle logo square is free for every pattern.</li>
+  </ul>
+  <a class="cta" href="https://jamiejams12.github.io/throwback-bingo/">Open the raffle</a>
+</section>
+
+</div>
+</body>
+</html>
