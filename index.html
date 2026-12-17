@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Throwback Bingo raffle</title>
-<meta name="claude:search" content="A raffle box for a sentence-based bingo game: press Draw a throwback to pull a random phrase, and no phrase comes out twice until the box is reset. It looks like the bingo cards, with yellow sticky notes on grid paper, a maroon Bingo pill and a sun doodle. A “remember who?” speech bubble sits on the big note, and a winners panel shows the 1st, 2nd and 3rd prize winners with a big announcement and a podium recap, and a board below lists every phrase and stamps the ones already called, in order. Also called a bingo caller, random phrase picker or raffle draw.">
+<meta name="claude:search" content="A raffle box for a sentence-based bingo game: press Draw a throwback to pull a random phrase, and no phrase comes out twice until the box is reset. It looks like the bingo cards, with yellow sticky notes on grid paper, a maroon Bingo pill and a sun doodle. A “remember who?” speech bubble sits on the big note, and a winners panel shows the 1st, 2nd and 3rd prize winners with a big announcement and a podium recap, simple sound effects, and a board below lists every phrase and stamps the ones already called, in order. Also called a bingo caller, random phrase picker or raffle draw.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
@@ -132,7 +132,10 @@ header{text-align:center;padding:28px 16px 6px}
 .recapfoot{display:flex;justify-content:center;gap:10px;margin-top:24px}
 @keyframes rise{from{opacity:0;transform:translateY(40px) scale(.9)}to{opacity:1;transform:none}}
 @media(max-width:700px){#recap{max-height:92vh;overflow-y:auto;padding:24px 16px 20px}#recap h3{margin:10px 0 14px}.podium{grid-template-columns:minmax(0,1fr);gap:10px}.pl{min-height:0!important;padding:14px 12px;gap:4px}.pl .mini{display:none}.pl .pname{margin-top:4px}}
-footer{text-align:center;font-size:15px;padding:0 16px 32px;opacity:.75}
+footer{text-align:center;font-size:15px;padding:0 16px 40px}
+footer p{margin:0 0 14px;opacity:.75}
+.howto{display:inline-block;min-height:48px;padding:10px 26px;border-radius:999px;background:var(--maroon);color:var(--paper);font:600 20px var(--display);text-decoration:none;box-shadow:0 5px 0 var(--maroon-d)}
+.howto:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 
 dialog{border:0;border-radius:20px;padding:28px 28px 22px;max-width:360px;background:var(--paper);color:var(--maroon);text-align:center;box-shadow:0 20px 40px rgba(95,18,29,.35)}
 dialog::backdrop{background:rgba(95,18,29,.35)}
@@ -188,6 +191,7 @@ dialog .yes{min-height:44px;padding:6px 18px;border:0;border-radius:999px;backgr
       <button class="ghost" id="undo" type="button">Undo last</button>
       <button class="ghost" id="reset" type="button">Start over</button>
       <button class="ghost" id="full" type="button">Full screen</button>
+      <button class="ghost" id="snd" type="button" aria-pressed="true">Sound on</button>
     </div>
     <p class="hint">Tip: press the space bar to draw</p>
   </section>
@@ -218,7 +222,10 @@ dialog .yes{min-height:44px;padding:6px 18px;border:0;border-radius:999px;backgr
   <p class="empty">Nothing drawn yet.</p>
 </section>
 
-<footer>Draws are saved in this browser, so a refresh keeps your place.</footer>
+<footer>
+  <a class="howto" href="https://jamiejams12.github.io/throwback-bingo/mechanics.html">How to play</a>
+  <p style="margin-top:18px">Draws are saved in this browser, so a refresh keeps your place.</p>
+</footer>
 
 <dialog id="dlg">
   <h3>Start over?</h3>
@@ -251,6 +258,43 @@ const KEY = "throwback-bingo-draws-v1";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const SKEY = "throwback-bingo-sound";
+let muted = false;
+try { muted = localStorage.getItem(SKEY) === "off"; } catch {}
+let ac = null;
+const actx = () => {
+  if (muted) return null;
+  try {
+    if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = new C(); }
+    if (ac.state === "suspended") ac.resume();
+    return ac;
+  } catch { return null; }
+};
+function tone(freq, dur, o = {}) {
+  const a = actx(); if (!a) return;
+  const t = a.currentTime + (o.when || 0), osc = a.createOscillator(), g = a.createGain();
+  osc.type = o.type || "sine";
+  osc.frequency.setValueAtTime(freq, t);
+  if (o.slide) osc.frequency.exponentialRampToValueAtTime(freq * o.slide, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(o.vol || 0.15, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(g); g.connect(a.destination);
+  osc.start(t); osc.stop(t + dur + 0.03);
+}
+const sparkle = (when = 0) => [1568, 2093, 2637, 3136].forEach((f, i) => tone(f, 0.18, { vol: 0.05, when: when + i * 0.06 }));
+const sfx = {
+  click: () => tone(620, 0.07, { type: "triangle", vol: 0.1, slide: 1.6 }),
+  tick: i => tone(380 + i * 35, 0.045, { type: "square", vol: 0.035 }),
+  land: () => { tone(784, 0.3, { type: "triangle", vol: 0.16 }); tone(1175, 0.5, { type: "triangle", vol: 0.13, when: 0.09 }); sparkle(0.15); },
+  win: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i === 3 ? 0.7 : 0.22, { type: "triangle", vol: 0.17, when: i * 0.12 })); [1047, 1319, 1568].forEach(f => tone(f, 0.9, { vol: 0.06, when: 0.5 })); sparkle(0.6); },
+  recap: () => {
+    [[392, 0.2], [523, 1.0]].forEach(([f, w]) => { tone(f, 0.3, { type: "triangle", vol: 0.16, when: w }); tone(f * 1.5, 0.3, { type: "triangle", vol: 0.08, when: w + 0.08 }); });
+    [523, 659, 784, 1047].forEach((f, i) => tone(f, i === 3 ? 1.1 : 0.2, { type: "triangle", vol: 0.17, when: 1.8 + i * 0.1 }));
+    [1047, 1319, 1568, 2093].forEach(f => tone(f, 1.3, { vol: 0.05, when: 2.15 }));
+    sparkle(2.2);
+  }
+};
 let order = [], busy = false, only = true, winners = {}, editing = null;
 const PRIZES = [["basic", "3rd prize", "Basic line", [3,5]], ["criss", "2nd prize", "Criss-cross", [0,2,6,8]], ["full", "1st prize", "Full card", [0,1,2,3,5,6,7,8]]];
 const miniCard = cells => '<span class="mini" aria-hidden="true">' + Array.from({length:9}, (_, i) => '<i class="' + (i === 4 ? "free" : cells.includes(i) ? "on" : "") + '"></i>').join("") + "</span>";
@@ -311,7 +355,7 @@ function draw() {
   const pool = left();
   if (!pool.length) return;
   const pick = pool[rand(pool.length)];
-  const finish = () => { order.push(pick); save(); render(true); if (!calm.matches) confetti(); busy = false; };
+  const finish = () => { order.push(pick); save(); render(true); sfx.land(); if (!calm.matches) confetti(); busy = false; };
   if (calm.matches) { finish(); return; }
   busy = true;
   $("draw").disabled = true;
@@ -321,9 +365,10 @@ function draw() {
   $("reveal").classList.remove("idle");
   $("tag").textContent = "Drawing…";
   ph.classList.add("rolling");
-  let t = 0, delay = 60;
+  let t = 0, delay = 60, ticks = 0;
   const step = () => {
     ph.textContent = P[pool.length > 1 ? pool[rand(pool.length)] : pick];
+    sfx.tick(ticks++);
     t += delay; delay *= 1.12;
     if (t < 1300) setTimeout(step, delay); else finish();
   };
@@ -358,6 +403,7 @@ function showRecap() {
   }).join("");
   const d = $("recap");
   if (d.showModal && !d.open) d.showModal();
+  sfx.recap();
   if (!calm.matches) setTimeout(() => burst(d, 50), 1900);
 }
 
@@ -381,6 +427,7 @@ function announce(k) {
   $("winpat").innerHTML = miniCard(p[3]) + "<span>" + esc(p[2]) + "</span>";
   const d = $("win");
   if (d.showModal && !d.open) d.showModal();
+  sfx.win();
   if (!calm.matches) {
     const cols = ["#8b1e2d", "#f9c623", "#ffffff", "#e0a100"];
     for (let i = 0; i < 40; i++) {
@@ -419,6 +466,14 @@ $("recapclose").addEventListener("click", () => $("recap").close());
 $("recap").addEventListener("click", e => { if (e.target === $("recap")) $("recap").close(); });
 $("win").addEventListener("click", e => { if (e.target === $("win")) $("win").close(); });
 
+const sndLabel = () => { $("snd").textContent = muted ? "Sound off" : "Sound on"; $("snd").setAttribute("aria-pressed", String(!muted)); };
+sndLabel();
+$("snd").addEventListener("click", () => { muted = !muted; try { localStorage.setItem(SKEY, muted ? "off" : "on"); } catch {} sndLabel(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b || b.disabled || b.id === "draw" || b.id === "recapbtn" || b.id === "winrecap" || b.type === "submit") return;
+  sfx.click();
+});
 $("draw").addEventListener("click", draw);
 $("undo").addEventListener("click", () => { if (busy || !order.length) return; order.pop(); save(); render(false); });
 $("only").addEventListener("click", () => { only = !only; render(false); });
