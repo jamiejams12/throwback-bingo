@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Throwback Bingo odds</title>
+<meta name="claude:search" content="A one-page explainer of how many draws a 3x3 sentence bingo takes before someone wins, from simulated games with 46 cards and a free middle square. Bar charts compare winning patterns (one line, two lines, four corners, full card) for the first winner and for five winners, with a recommended round plan. Styled like the game's cards: yellow sticky notes and maroon on grid paper. Also called bingo probability, game odds or round planner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Providence";src:local("FF Providence Sans"),local("FFProvidenceSans-Regular"),local("Providence Sans"),local("ProvidenceSans"),local("ProvidenceSansPro-Regular")}
+:root{color-scheme:light;--paper:#f6f3ec;--grid:#e5dfd2;--maroon:#8b1e2d;--maroon-d:#5f121d;--soft:#e9c9cd;--note:#fff4a8;--sun:#f9c623;--ink:#5f121d;
+--hand:"Providence","Patrick Hand","Comic Neue",cursive;--display:"Fredoka",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:30px 30px;color:var(--ink);font:18px/1.45 var(--hand);overflow-x:clip}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+h1,h2,h3{font-family:var(--display);color:var(--maroon);margin:0}
+h1{font-size:clamp(34px,5.4vw,52px);line-height:1.05}
+h2{font-size:clamp(26px,3.6vw,34px);line-height:1.1;margin-bottom:6px}
+h3{font-size:20px}
+p{margin:0}
+.top{padding:36px 0 10px}
+.kicker{display:inline-block;background:var(--maroon);color:var(--paper);font:600 18px var(--display);padding:4px 16px;border-radius:999px;margin-bottom:14px}
+.lede{font-size:clamp(20px,2.4vw,24px);max-width:40ch;margin-top:12px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;margin-top:26px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.fig{background:var(--note);padding:18px 14px 14px;text-align:center;box-shadow:0 10px 18px -12px rgba(95,18,29,.5)}
+.fig:nth-child(1){transform:rotate(-1.5deg)}.fig:nth-child(3){transform:rotate(1.2deg)}
+.fig b{display:block;font:700 clamp(40px,6vw,60px)/1 var(--display);color:var(--maroon)}
+.fig span{display:block;font-size:17px;margin-top:6px;line-height:1.2}
+.why{background:#fff;border-radius:22px;padding:20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;box-shadow:0 10px 20px -14px rgba(95,18,29,.45)}
+.why p{font-size:18px}
+.card{display:grid;grid-template-columns:repeat(3,38px);gap:5px}
+.card i{width:38px;height:38px;border-radius:7px;background:var(--note);border:2px solid var(--maroon)}
+.card i.on{background:var(--maroon)}
+.card i.free{background:var(--sun);border-color:var(--sun);border-radius:50%}
+section{margin-top:44px}
+.sub{font-size:18px;max-width:62ch}
+.chart{margin-top:18px;background:rgba(255,255,255,.75);border-radius:22px;padding:18px 20px 10px}
+.row{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) minmax(0,200px);gap:16px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--grid)}
+.row:last-of-type{border-bottom:0}
+.row:hover{background:rgba(255,244,168,.45)}
+.name{display:flex;gap:12px;align-items:center;font-size:18px;line-height:1.15}
+.mini{display:grid;grid-template-columns:repeat(3,11px);gap:2px;flex:none}
+.mini i{width:11px;height:11px;border-radius:2px;background:var(--note);outline:1.5px solid var(--maroon);outline-offset:-1.5px}
+.mini i.on{background:var(--maroon)}
+.mini i.free{background:var(--sun);outline:0;border-radius:50%}
+.track{position:relative;height:34px}
+.range{position:absolute;top:8px;height:18px;background:var(--soft);border-radius:4px}
+.bar{position:absolute;left:0;top:13px;height:8px;background:var(--maroon);border-radius:0 4px 4px 0}
+.val{font-size:17px;white-space:nowrap}
+.val b{font:700 20px var(--display);color:var(--maroon)}
+.axis{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) minmax(0,200px);gap:16px;font-size:14px;padding-top:4px}
+.ticks{position:relative;height:20px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin-top:10px}
+.key i{display:inline-block;width:22px;height:8px;border-radius:2px;vertical-align:middle;margin-right:6px}
+table{border-collapse:collapse;width:100%;margin-top:16px;background:rgba(255,255,255,.75);border-radius:18px;overflow:hidden;font-size:17px}
+th,td{padding:10px 14px;text-align:left}
+th{font:600 16px var(--display);color:var(--paper);background:var(--maroon)}
+td{border-top:1px dashed var(--grid)}
+td b{font:700 19px var(--display);color:var(--maroon)}
+.plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.step{background:var(--note);padding:20px 18px;box-shadow:0 10px 18px -12px rgba(95,18,29,.5)}
+.step:nth-child(2){transform:rotate(.8deg)}.step:nth-child(1){transform:rotate(-.8deg)}
+.step .n{display:inline-block;background:var(--maroon);color:var(--paper);font:600 16px var(--display);padding:2px 12px;border-radius:999px;margin-bottom:10px}
+.step p{margin-top:6px}
+.tips{margin-top:18px;display:grid;gap:10px;font-size:18px;padding-left:22px}
+footer{margin:48px 0 0;padding:20px 0 36px;font-size:15px;border-top:2px dashed var(--grid)}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.plan{grid-template-columns:minmax(0,1fr)}.row,.axis{grid-template-columns:minmax(0,1fr);gap:4px}.axis>div:first-child,.axis>div:last-child{display:none}}
+@media(max-width:420px){.figs{gap:8px}.fig{padding:14px 6px 10px}.fig span{font-size:15px}.why{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
+@media(max-width:600px){table{font-size:15px}th,td{padding:8px 10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="kicker">Throwback Bingo · game odds</span>
+    <h1>With all 46 cards playing, someone gets a straight line by about draw 3</h1>
+    <p class="lede">So we should pick a harder winning pattern, or play rounds that build up to a full card.</p>
+    <div class="hero">
+      <div class="figs">
+        <div class="fig"><b>~3</b><span>draws to the first winner</span></div>
+        <div class="fig"><b>~7</b><span>draws until 5 people have won</span></div>
+        <div class="fig"><b>3 in 10</b><span>rounds end with a tie</span></div>
+      </div>
+      <div class="why">
+        <div class="card" aria-label="A 3 by 3 card: the middle square is free, so the middle row needs only 2 phrases">
+          <i></i><i></i><i></i><i class="on"></i><i class="free"></i><i class="on"></i><i></i><i></i><i></i>
+        </div>
+        <p><b>Why so fast?</b> 4 of the 8 lines go through the free logo square, so they need only <b>2 phrases</b>. With 46 cards, almost any 2 phrases sit on the same line on somebody's card.</p>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <h2>Harder patterns make rounds last longer</h2>
+    <p class="sub">How many draws until the first person wins, with all 46 cards playing.</p>
+    <div class="chart" id="first"></div>
+  </section>
+
+  <section>
+    <h2>If we want 5 winners in one round</h2>
+    <p class="sub">How many draws until 5 people have won. By then there are usually 5 to 6 winners, because people often finish on the same draw, so keep 1 or 2 extra prizes ready.</p>
+    <div class="chart" id="five"></div>
+  </section>
+
+  <section>
+    <h2>Fewer cards in play means a little longer</h2>
+    <p class="sub">Straight line with the free middle, by the number of people playing.</p>
+    <table>
+      <thead><tr><th>Cards playing</th><th>First winner</th><th>5 winners</th></tr></thead>
+      <tbody id="tbl"></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Suggested plan: three rounds, one draw</h2>
+    <p class="sub">Keep drawing without resetting, and make the pattern harder each time. All 38 throwbacks get used and the excitement builds to the end.</p>
+    <div class="plan">
+      <div class="step"><span class="n">Round 1</span><h3>First straight line</h3><p>Small prize. Over in about 3 draws, a quick warm-up.</p></div>
+      <div class="step"><span class="n">Round 2</span><h3>Two lines</h3><p>Keep going. The first person with two lines wins, around draw 9.</p></div>
+      <div class="step"><span class="n">Round 3</span><h3>Full card</h3><p>Grand prize. The first full card comes around draw 24.</p></div>
+    </div>
+    <ul class="tips">
+      <li>Decide the tie rule before we start: split the prize, or a quick tiebreaker like rock-paper-scissors.</li>
+      <li>Check each winner's card against the numbered list on the raffle screen.</li>
+    </ul>
+  </section>
+
+  <footer>From 20,000 simulated games using our actual 46 cards (3×3 grid, free middle, 38 throwbacks). Big numbers are the typical draw; shaded ranges cover 8 out of 10 games.</footer>
+</div>
+
+<script>
+{
+const C = { line:[1,3,4,5,7], free:[3,4,5], notmid:[0,1,2], two:[0,1,2,3,6], corners:[0,2,6,8], full:[0,1,2,3,5,6,7,8] };
+const pats = [
+  ["One line (free middle)", "free"],
+  ["One line, not through the middle", "notmid"],
+  ["Two lines", "two"],
+  ["Four corners", "corners"],
+  ["Full card", "full"]
+];
+const FIRST = [[3,2,5],[7,5,10],[9,6,11],[15,10,19],[24,20,28]];
+const FIVE  = [[7,5,8],[13,11,15],[13,11,15],[23,20,25],[30,28,31]];
+const MAX = 38;
+const mini = k => '<span class="mini" aria-hidden="true">' + Array.from({length:9}, (_, i) => '<i class="' + (i === 4 ? "free" : C[k].includes(i) ? "on" : "") + '"></i>').join("") + "</span>";
+const pc = v => (v / MAX * 100).toFixed(2) + "%";
+function chart(id, data) {
+  const rows = pats.map(([name, k], i) => {
+    const [m, lo, hi] = data[i];
+    return '<div class="row" title="' + name + ": typically draw " + m + ", usually " + lo + "–" + hi + '"><div class="name">' + mini(k) + name + '</div><div class="track">' +
+      '<span class="range" style="left:' + pc(lo) + ";width:" + pc(hi - lo) + '"></span>' +
+      '<span class="bar" style="width:' + pc(m) + '"></span></div>' +
+      '<span class="val"><b>' + m + "</b> draws · usually " + lo + "–" + hi + "</span></div>";
+  }).join("");
+  const ticks = [0, 10, 20, 30, 38].map(t => '<span style="left:' + pc(t) + '">' + t + "</span>").join("");
+  document.getElementById(id).innerHTML = rows +
+    '<div class="axis"><div></div><div class="ticks">' + ticks + "</div><div></div></div>" +
+    '<div class="key"><span><i style="background:var(--maroon)"></i>typical draw</span><span><i style="background:var(--soft);height:14px"></i>usual range</span><span>out of 38 throwbacks</span></div>';
+}
+chart("first", FIRST);
+chart("five", FIVE);
+const T = [["1 card alone", "15 (7–24)", "–"], ["10 cards", "6 (3–9)", "–"], ["20 cards", "4 (2–7)", "10 (8–12)"], ["30 cards", "4 (2–6)", "8 (6–10)"], ["All 46 cards", "3 (2–5)", "7 (5–8)"]];
+document.getElementById("tbl").innerHTML = T.map(r => "<tr><td>" + r[0] + "</td><td><b>" + r[1].split(" ")[0] + "</b> " + (r[1].split(" ")[1] || "") + "</td><td><b>" + r[2].split(" ")[0] + "</b> " + (r[2].split(" ")[1] || "") + "</td></tr>").join("");
+}
+</script>
+</body>
+</html>
